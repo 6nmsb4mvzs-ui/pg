@@ -429,10 +429,6 @@ textarea.xInput{min-height:80px;resize:vertical}
 .rkItem time{color:var(--muted);margin-left:auto;white-space:nowrap;font-size:11px}
 .rkItem code{font-size:11px;color:#bfbfef;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
 .rkLine{cursor:pointer}.rkLine:hover{border-color:var(--border2)}
-.emLink{display:flex;gap:8px}.emLink input{flex:1;min-width:0;height:34px;padding:0 12px}
-.emHead{display:flex;padding:2px 0;justify-content:space-between;align-items:center;gap:10px}.emHead b{font-size:15px;color:#f5f5ff}.emHead small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
-.emStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
-.emStats div{background:hsl(var(--nh) var(--ns) 4.1%);border:1px solid var(--border);border-radius:10px;padding:9px 11px}.emStats b{display:block;font-size:17px;color:#f5f5ff}.emStats span{font-size:10.5px;color:var(--muted)}
 .rkChip{display:flex;align-items:center;gap:10px;margin-top:16px;border:1px solid var(--border);border-radius:12px;padding:7px 12px 7px 7px;background:hsl(var(--nh) var(--ns) 4.1%);cursor:pointer;width:320px;max-width:100%}
 .rkChip:hover{border-color:var(--border2)}
 .rkChip img{width:38px;height:38px;object-fit:contain}
@@ -483,7 +479,7 @@ textarea.xInput{min-height:80px;resize:vertical}
 .skTarget small{display:block;color:var(--muted);font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .skFace{flex:none;font-size:9.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--border2);border-radius:6px;padding:2px 6px;color:hsl(var(--ah) calc(52% * var(--as)) 82.0%)}
 
-@media(max-width:980px){.rkHero,.thBody,.skBody{grid-template-columns:1fr}.rkEmblem{margin:auto}.thPresets{grid-template-columns:repeat(3,minmax(0,1fr))}.rkLadder{grid-template-columns:repeat(5,minmax(0,1fr))}.emStats,.xCols{grid-template-columns:1fr 1fr}}
+@media(max-width:980px){.rkHero,.thBody,.skBody{grid-template-columns:1fr}.rkEmblem{margin:auto}.thPresets{grid-template-columns:repeat(3,minmax(0,1fr))}.rkLadder{grid-template-columns:repeat(5,minmax(0,1fr))}.xCols{grid-template-columns:1fr 1fr}}
 
 /* v1.28 Ember look: near-black, solid dark cards, orange accent, tinted buttons */
 :root{--bg:hsl(var(--nh) var(--ns) 2.2%);--side:hsl(var(--nh) var(--ns) 4.5%);--surface:hsl(var(--nh) var(--ns) 7.8%);--card:hsl(var(--nh) var(--ns) 8.8%);--surface2:hsl(var(--nh) var(--ns) 11.4%);--surface3:hsl(var(--nh) var(--ns) 13.9%);
@@ -495,7 +491,7 @@ textarea.xInput{min-height:80px;resize:vertical}
 html,body{font-family:var(--font)!important;letter-spacing:-.005em}
 body{background:radial-gradient(1100px 600px at 100% 110%,hsl(var(--ah) calc(100% * var(--as)) 50.0% / .10),transparent 60%),radial-gradient(800px 500px at 15% -10%,hsl(var(--ah) calc(100% * var(--as)) 60.0% / .06),transparent 55%),var(--bg)!important;color:var(--text)}
 button,input,select,textarea{font-family:var(--font)}
-h1,h2,h3,h4,.top h1,.crCardHead h3,.sectionHead h2,.rkTitle,.lkWho b,.emHead b,.brand b{font-family:var(--font-head)!important;letter-spacing:-.02em}
+h1,h2,h3,h4,.top h1,.crCardHead h3,.sectionHead h2,.rkTitle,.lkWho b,.brand b{font-family:var(--font-head)!important;letter-spacing:-.02em}
 ::selection{background:rgba(var(--accent-rgb),.35)}
 *{scrollbar-color:rgba(255,255,255,.14) transparent;scrollbar-width:thin}
 
@@ -554,9 +550,8 @@ input[type=range]{accent-color:var(--accent)}
 .crMode button.active,.curSeg button.active,.edSpeed button.active{background:rgba(var(--accent-rgb),.16)!important;border-color:rgba(var(--accent-rgb),.45)!important;color:var(--accent-light)!important;box-shadow:none!important}
 .crHotkey,.clipHotkey{background:rgba(0,0,0,.28)!important;border:1px solid var(--border2)!important;color:var(--text)!important}
 
-/* inner tiles share the Ember stat-card look */
-.lkCardS,.lkModeC,.lkSlot,.lkTile,.emStats div,.lkKV div,.rkItem,.skTarget,.thCard,.skItem,.skDrop,.cursorCard,.guiElement,.lkAcc,.xEmpty,.lkList,.accountCard,.setRow{border-color:var(--border)!important}
-.lkCardS,.lkModeC,.lkSlot,.lkTile,.emStats div,.thCard,.cursorCard,.guiElement,.accountCard{background:var(--surface2)!important}
+.lkCardS,.lkModeC,.lkSlot,.lkTile,.lkKV div,.rkItem,.skTarget,.thCard,.skItem,.skDrop,.cursorCard,.guiElement,.lkAcc,.xEmpty,.lkList,.accountCard,.setRow{border-color:var(--border)!important}
+.lkCardS,.lkModeC,.lkSlot,.lkTile,.thCard,.cursorCard,.guiElement,.accountCard{background:var(--surface2)!important}
 .lkItem{background:var(--surface2)!important}.lkItem:nth-child(even){background:hsl(var(--nh) var(--ns) 10.0%)!important}
 .cursorThumb{background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.06),rgba(0,0,0,.25) 70%)!important}
 .cursorCard.selected,.thCard.sel,.skItem.sel,.guiElement.on{border-color:rgba(var(--accent-rgb),.55)!important;box-shadow:0 0 0 1px rgba(var(--accent-rgb),.35)!important}
@@ -1576,14 +1571,11 @@ $('#credSave').onclick=async()=>{if(!credAccount)return;const username=$('#credU
 $('#credRemove').onclick=async()=>{if(!credAccount)return;try{await post('/api/account/credentials/remove',{steamid64:credAccount.steamid64});closeCredentials();await refreshStatus();toast('Saved login removed.')}catch(e){toast(e.message,true)}};
 function renderAccounts(){const info=statusData?.accounts;if(!info)return;const grid=$('#accountGrid');grid.innerHTML='';
   if(info.error){grid.append(el('div','xEmpty',info.error));return}
-  const ids={};for(const x of lookupSuggest?.accounts||[])ids[x.steamid64]=x;
-  for(const a of info.accounts||[]){const name=displayName(a),sel=a.steamid64===info.selected,pg=ids[a.steamid64];
+  for(const a of info.accounts||[]){const name=displayName(a),sel=a.steamid64===info.selected;
     const c=el('div','accCard'+(sel?' sel':''));c.setAttribute('role','button');c.tabIndex=0;c.title=sel?'Used for Play':'Click to play on this account';
     const av=el('div','avatar',(name[0]||'?').toUpperCase());const who=el('div','accWho');who.append(el('b',null,name),el('small',null,a.nickname?`${a.persona_name} · ${a.account_name}`:a.account_name));
     const head=el('div','accHead');head.append(av,who);c.append(head);
-    const badges=el('div','accBadges');if(pg?.banned)badges.append(el('span','lkBadge bad','Banned'));if(sel)badges.append(el('span','lkBadge acc','Playing as'));if(a.active)badges.append(el('span','lkBadge good','Signed in to Steam'));if(a.credentials_saved)badges.append(el('span','lkBadge','Login saved'));if(badges.children.length)c.append(badges);
-    const pgl=el('div','accPg');if(pg?.player_id){pgl.append(el('span',null,'PG3D'),el('b',null,pg.name||`ID ${pg.player_id}`))}
-    else pgl.append(el('span',null,'PG3D'),el('em',null,'Not linked yet'));c.append(pgl);
+    const badges=el('div','accBadges');if(sel)badges.append(el('span','lkBadge acc','Playing as'));if(a.active)badges.append(el('span','lkBadge good','Signed in to Steam'));if(a.credentials_saved)badges.append(el('span','lkBadge','Login saved'));if(badges.children.length)c.append(badges);
     const act=el('div','accActions');const login=el('button','btn',a.credentials_saved?'Edit login':'Save login');login.type='button';login.onclick=e=>openCredentials(a,e);
     const ren=el('button','btn ghost','Rename');ren.type='button';ren.onclick=e=>editNickname(a,e);
     const rm=el('button','btn ghost','Remove');rm.type='button';rm.onclick=async e=>{e.stopPropagation();if(!confirm(`Remove ${displayName(a)} from the list?`))return;try{await post('/api/account/hide',{steamid64:a.steamid64});await refreshStatus();toast(`${displayName(a)} removed.`)}catch(err){toast(err.message,true)}};act.append(login,ren,rm);c.append(act);
@@ -2104,16 +2096,7 @@ function renderRank(){const r=rankData;if(!r)return;
   const lad=$('#rkLadder');lad.innerHTML='';const curIdx=(r.ladder||[]).findIndex(x=>x.tier===r.tier);
   (r.ladder||[]).forEach((x,i)=>{const d=el('div','rkStep'+(i<curIdx?' done':'')+(i===curIdx?' current':''));d.style.setProperty('--rk',x.color);const im=el('img');im.src=TIER_IMG(x.tier);im.alt='';
     d.title=x.hours?`About ${x.hours} hours${x.wins?` and ${fmtNum(x.wins)} wins`:''}`:'Starting rank';d.append(im,el('b',null,x.name));lad.append(d)})}
-function renderEmber(r){if(!$('#emLinkRow'))return;const e=r.ember,linked=!!(e&&e.player_id);$('#emLinkRow').hidden=linked;$('#emHint').hidden=linked&&!e.error;$('#emLinked').hidden=!linked;
-  if(!linked){$('#emHint').textContent='Start PG3D once and your player ID is picked up automatically. Or enter it yourself.';return}
-  $('#emName').textContent=e.name||`Player ${e.player_id}`;$('#emMeta').textContent=(e.source==='detected'?'Synced from PG3D':'Linked by ID')+(statusData?.game_running?' · live':'');
-  $('#emHint').textContent=e.error?'Couldn’t reach Ember. Using your last known wins.':''}
-if(document.querySelector('#emLinkBtn'))$('#emLinkBtn').onclick=async()=>{const id=$('#emId').value.trim();if(!id)return toast('Enter your PG3D player ID.',true);$('#emLinkBtn').disabled=true;
-  try{const d=await post('/api/rank/ember',{player_id:id});toast(`Linked ${d.ember.name||id}`);await loadRank();refreshStatus()}catch(e){toast(e.message,true)}finally{$('#emLinkBtn').disabled=false}};
-if(document.querySelector('#emDetectBtn'))$('#emDetectBtn').onclick=async()=>{$('#emDetectBtn').disabled=true;try{const d=await post('/api/rank/ember/detect');toast(`Found ${d.ember.name||d.ember.player_id}`);await loadRank();refreshStatus()}catch(e){toast(e.message,true)}finally{$('#emDetectBtn').disabled=false}};
-if(document.querySelector('#emId'))$('#emId').addEventListener('keydown',e=>{if(e.key==='Enter')$('#emLinkBtn').click()});
-if(document.querySelector('#emUnlink'))$('#emUnlink').onclick=async()=>{try{await post('/api/rank/ember',{player_id:''});await loadRank();refreshStatus()}catch(e){toast(e.message,true)}};
-if(document.querySelector('#rkWinPlus'))$('#rkWinPlus').onclick=async()=>{try{await post('/api/rank/win',{delta:1});await loadRank();refreshStatus()}catch(e){toast(e.message,true)}};
+if(document.querySelector(‘#rkWinPlus’))$('#rkWinPlus').onclick=async()=>{try{await post('/api/rank/win',{delta:1});await loadRank();refreshStatus()}catch(e){toast(e.message,true)}};
 if(document.querySelector('#rkWinMinus'))$('#rkWinMinus').onclick=async()=>{try{await post('/api/rank/win',{delta:-1});await loadRank();refreshStatus()}catch(e){toast(e.message,true)}};
 if(document.querySelector('#rkAutoToggle'))$('#rkAutoToggle').onclick=async()=>{try{await post('/api/rank/config',{auto:!rankData?.config?.auto});await loadRank()}catch(e){toast(e.message,true)}};
 if(document.querySelector('#rkSteamToggle'))$('#rkSteamToggle').onclick=async()=>{try{await post('/api/rank/config',{steam_playtime:!rankData?.config?.steam_playtime});await loadRank();refreshStatus()}catch(e){toast(e.message,true)}};

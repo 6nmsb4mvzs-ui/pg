@@ -17,8 +17,7 @@ New in 1.20
 Rank   Earn XP from playtime (60 XP per minute) and wins (250 XP each) and climb
        Iron to Challenger. Challenger takes roughly 750 hours, and Gold and up
        also need a minimum number of wins. Wins are read from the game's
-       Player.log, or link your PG3D player ID under Rank > Ember player
-       lookup to use your real all-time wins from Ember's public lookup.
+       Player.log.
 Theme  Recolor every PG3D menu, HUD and icon texture: Crimson, Dark Souls,
        Royal or Icy. Close the game first. Apply again after a PG3D update.
 Sky    Add your own sky. A 2:1 panorama wraps all the way around; any other
@@ -42,26 +41,16 @@ the game's settings when PG3D runs, links it to the Steam account you are
 playing on, and refreshes your wins every minute while you play.
 
 New in 1.24
-Player Lookup tab: look up any PG3D player ID (name, level, clan, all-time
-wins and 30-day stats from Ember's public lookup). Your Steam accounts are
-listed with the PG3D ID last seen on each, one click to look them up.
+PG3D player ID detection from the game's settings.
 
 New in 1.25
-Player Lookup shows everything the lookup returns: account and currencies,
-all 30-day stats, wins per game mode, loadout, weapons with level and
-rarity, weapon skins, wear, skin and cape textures (saveable), and the raw
-data.
+More data shown per player account.
 
 New in 1.26
-Compact Player Lookup: one search row with Steam and recent players as
-chips, a short header with level, XP and currencies, and tabs (Overview,
-Modes, Items, Skins, Raw) for the rest of the data.
+Compact account view with Steam and recent players as chips.
 
 New in 1.27
-Player Lookup laid out like Ember: Profile (collection, currencies, 30-day
-stats, loadout), Wins by mode, Weapons with pictures and a category
-filter, and Cosmetics (skin, cape, armor, weapon skins with pictures).
-Item pictures come from Ember and are cached on this Mac.
+Improved account layout with pictures and category filters.
 
 New in 1.28
 New look across every tab in the style of Ember: near-black background,

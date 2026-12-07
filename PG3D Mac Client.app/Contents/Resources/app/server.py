@@ -4788,10 +4788,10 @@ def _playtime_account():
 def _rank_snapshot(account):
     try:
         r = rank_payload(account)
-        ember = (wins_data()["accounts"].get(str(account), {}).get("ember") or {})
+        pid_info = wins_data().get("pg3d_ids", {}).get(str(account), {})
         return {"step": r["step"], "tier": r["tier"], "name": r["tier_name"], "xp": r["xp"], "wins": r["wins"],
                 "progress": round(float(r["progress"]), 4), "next": r.get("next_name"), "color": r["color"],
-                "player": ember.get("player_id")}
+                "player": pid_info.get("player_id")}
     except Exception as e:
         log(f"Rank snapshot failed: {e}")
         return None
@@ -4916,7 +4916,7 @@ def _dir_size(path: Path):
     return total
 
 
-CACHE_DIRS = ("clip_thumbs", "fps_logs", "music_cache", "ember_icons")
+CACHE_DIRS = ("clip_thumbs", "fps_logs", "music_cache")
 
 
 SIGN_NAME = "PG3D Mac Client Local Signing"
@@ -7630,105 +7630,6 @@ def steam_playtime_minutes(steamid64):
     return cached(("steam_playtime", str(steamid64)), 60, read)
 
 
-EMBER_LOOKUP_URL = "https://emberpg3d.com/api/utility/pub/{}"
-
-
-def _ember_fetch(player_id, full=False):
-    """Public, read-only Ember player lookup (no login). Returns a summary,
-    plus the untouched response under "full" when asked."""
-    req = Request(EMBER_LOOKUP_URL.format(player_id),
-                  headers={"User-Agent": f"PG3D-Mac-Client/{APP_VERSION}", "Accept": "application/json"})
-    with urlopen(req, timeout=10) as r:
-        data = json.loads(r.read().decode("utf-8"))
-    profile = data.get("profile") or {}
-    v3 = data.get("v3") or {}
-    gw = profile.get("global_wins") or {}
-    total = sum(int(v) for k, v in gw.items() if k not in ("t", "weekly") and str(v).lstrip("-").isdigit())
-    weekly = profile.get("weekly_stats") or {}
-    if not profile and not gw:
-        raise RuntimeError("Ember has no stats for that player ID. Check the ID in your PG3D profile.")
-    return {
-        "player_id": str(player_id),
-        "name": profile.get("name") or v3.get("name") or data.get("name") or "",
-        "level": profile.get("level") or v3.get("level") or data.get("level"),
-        "wins_total": total,
-        "wins_by_mode": {k: v for k, v in gw.items() if k not in ("t", "weekly")},
-        "weekly": {k: weekly.get(k) for k in ("kills", "deaths", "matches", "wins", "headshots",
-                                               "killstreak", "winstreak", "score")},
-        "banned": data.get("banned"),
-        "clan": profile.get("clan_name") or None,
-        # Ember's "clan_tag" is the clan emblem as a base64 PNG, not text.
-        "clan_logo": _png_b64(profile.get("clan_tag")),
-        "clan_tag": None if _png_b64(profile.get("clan_tag")) else (str(profile.get("clan_tag") or "")[:12] or None),
-        "registered": profile.get("registered"),
-        "last_seen": profile.get("last_seen"),
-        "items": {k: profile.get(f"{k}_count") for k in ("weapon", "gadget", "pet", "avatar", "sets")},
-        "skin": profile.get("skin") or v3.get("equipped_skin"),
-        "fetched": int(time.time()),
-        **({"full": data} if full else {}),
-    }
-
-
-EMBER_REFRESH_PLAYING = 60     # seconds between refreshes while PG3D runs
-EMBER_REFRESH_IDLE = 600
-
-
-def ember_stats(account, force=False, fetch=True):
-    """Linked Ember stats for a Steam account.
-
-    With fetch=False this only returns what is cached; the sync thread does
-    the network refreshes so the status poll never waits on Ember.
-    """
-    data = wins_data()
-    acc = data["accounts"].get(str(account), {})
-    link = acc.get("ember")
-    if not link or not link.get("player_id"):
-        return None
-    age = time.time() - int(link.get("fetched", 0) or 0)
-    limit = EMBER_REFRESH_PLAYING if game_running() else EMBER_REFRESH_IDLE
-    if not fetch or (not force and age < limit):
-        return link
-    try:
-        fresh = _ember_fetch(link["player_id"])
-        fresh.pop("skin", None)
-        fresh["error"] = None
-    except Exception as e:
-        log(f"Ember lookup failed: {e}")
-        fresh = {**link, "error": str(e), "fetched": int(time.time())}
-    fresh["source"] = link.get("source", "manual")
-    with _LOCK:
-        data = wins_data()
-        data["accounts"].setdefault(str(account), {"auto": 0, "manual": 0, "log": []})["ember"] = fresh
-        write_json(WINS_JSON, data)
-    return fresh
-
-
-def link_ember(account, player_id, source="manual"):
-    pid = re.sub(r"\s+", "", str(player_id or ""))
-    data = wins_data()
-    acc = data["accounts"].setdefault(str(account), {"auto": 0, "manual": 0, "log": []})
-    if not pid:
-        acc.pop("ember", None)
-        acc["ember_auto_off"] = True  # the user unlinked: don't re-link behind their back
-        write_json(WINS_JSON, data)
-        return {"ok": True, "linked": False}
-    if not re.fullmatch(r"\d{1,12}", pid):
-        raise RuntimeError("A PG3D player ID is numbers only. Find it in your in-game profile.")
-    stats = _ember_fetch(pid)  # raises with a readable message if the ID has no stats
-    stats.pop("skin", None)
-    stats["error"] = None
-    stats["source"] = source
-    remember_pg3d_id(account, pid, stats.get("name"))
-    with _LOCK:
-        data = wins_data()
-        acc = data["accounts"].setdefault(str(account), {"auto": 0, "manual": 0, "log": []})
-        acc["ember"] = stats
-        acc.pop("ember_auto_off", None)
-        write_json(WINS_JSON, data)
-    log(f"Ember linked for {account}: {pid} ({source})")
-    return {"ok": True, "linked": True, "ember": stats}
-
-
 # ------------------------------------------------- PG3D player ID detection
 # Unity keeps PlayerPrefs for a macOS app in ~/Library/Preferences/<domain>.plist.
 # PG3D stores the signed-in player ID under "AccountCreated" (the same value
@@ -7914,110 +7815,6 @@ def remember_pg3d_id(account, pid, name=None):
         write_json(WINS_JSON, data)
 
 
-_LOOKUP_CACHE = {}
-EMBER_ICON_DIR = SUPPORT / "ember_icons"
-EMBER_ICON_FOLDERS = {"Weapons", "Armor", "WeaponSkin", "Pet", "Lookup", "Currency", "Gadget", "Wear", "Royale"}
-
-
-def ember_icon_url(folder, name):
-    if folder not in EMBER_ICON_FOLDERS or not re.fullmatch(r"[A-Za-z0-9 _-]{1,40}", name):
-        return None
-    return "https://emberpg3d.com/icons/{}/{}.png".format(folder, name.replace(" ", "%20"))
-
-
-def ember_icon_cached(folder, name):
-    """Path if the icon is cached, "missing" if Ember has none, else None."""
-    if not ember_icon_url(folder, name):
-        return "missing"
-    path = EMBER_ICON_DIR / folder / f"{name}.png"
-    if path.is_file():
-        return path
-    miss = path.with_suffix(".missing")
-    if miss.exists() and time.time() - miss.stat().st_mtime < 7 * 86400:
-        return "missing"
-    return None
-
-
-def ember_icon(folder, name):
-    """Item/stat icons from Ember's site, cached on disk. None if missing."""
-    if folder not in EMBER_ICON_FOLDERS or not re.fullmatch(r"[A-Za-z0-9 _-]{1,40}", name):
-        return None
-    path = EMBER_ICON_DIR / folder / f"{name}.png"
-    miss = path.with_suffix(".missing")
-    if path.is_file():
-        return path
-    if miss.exists() and time.time() - miss.stat().st_mtime < 7 * 86400:
-        return None
-    path.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        url = "https://emberpg3d.com/icons/{}/{}.png".format(folder, name.replace(" ", "%20"))
-        req = Request(url, headers={"User-Agent": f"PG3D-Mac-Client/{APP_VERSION}"})
-        with urlopen(req, timeout=8) as r:
-            data = r.read(2 * 1024 * 1024)
-            ctype = r.headers.get("Content-Type", "")
-        if not ctype.startswith("image/png") or not data.startswith(b"\x89PNG"):
-            miss.touch()
-            return None
-        tmp = path.with_suffix(".tmp")
-        tmp.write_bytes(data)
-        os.replace(tmp, path)
-        return path
-    except Exception:
-        return None
-
-
-def _png_b64(value):
-    """value if it is a base64-encoded PNG (small), else None."""
-    v = str(value or "")
-    return v if v.startswith("iVBORw0KGgo") and len(v) < 200_000 else None
-
-
-def lookup_player(pid):
-    raw = re.sub(r"\s+", "", str(pid or ""))
-    if not re.fullmatch(r"\d{1,12}", raw):
-        m = re.search(r"\d{4,12}", raw)
-        if m:
-            raw = m.group(0)
-        else:
-            raise RuntimeError("Could not find a PG3D player ID (numeric, 4–12 digits).")
-    pid = raw
-    hit = _LOOKUP_CACHE.get(pid)
-    if hit and time.time() - hit["fetched"] < 120:
-        return hit
-    data = _ember_fetch(pid, full=True)
-    _LOOKUP_CACHE[pid] = data
-    return data
-
-
-def lookup_suggestions():
-    """Every Steam account on this Mac with the PG3D ID last seen on it."""
-    try:
-        info = steam_accounts()
-    except Exception:
-        info = {"accounts": []}
-    data = wins_data()
-    ids = data.get("pg3d_ids", {})
-    accs = data.get("accounts", {})
-    out = []
-    for a in info.get("accounts", []):
-        known = ids.get(a["steamid64"]) or {}
-        ember = (accs.get(a["steamid64"]) or {}).get("ember") or {}
-        out.append({
-            "steamid64": a["steamid64"], "steam_name": a.get("display_name") or a.get("account_name"),
-            "active": bool(a.get("active")), "player_id": known.get("player_id"), "name": known.get("name"),
-            "banned": ember.get("banned"),
-        })
-    listed = {x["steamid64"] for x in out}
-    for sid, known in ids.items():
-        if sid not in listed:
-            ember = (accs.get(sid) or {}).get("ember") or {}
-            out.append({"steamid64": sid, "steam_name": None, "active": False,
-                        "player_id": known.get("player_id"), "name": known.get("name"),
-                        "banned": ember.get("banned")})
-    out.sort(key=lambda x: (not x["active"], x["player_id"] is None, (x["steam_name"] or "").lower()))
-    return {"ok": True, "accounts": out}
-
-
 def _trusted_player_id(account, pid, running, running_for):
     """The detected PG3D ID, or None while it can't be trusted for this Steam account."""
     if not pid:
@@ -8029,47 +7826,6 @@ def _trusted_player_id(account, pid, running, running_for):
     if owner:
         return None  # that ID belongs to another Steam account on this Mac
     return pid
-
-
-def ember_sync_watch():
-    """Keep the active Steam account linked to the PG3D ID that is signed in,
-    and refresh its Ember wins every minute while the game runs."""
-    was_running = False
-    last_detect = 0.0
-    run_start = 0.0
-    seen = (None, None, 0)  # (account, pid, consecutive sightings)
-    while True:
-        try:
-            running = _game_running_uncached()
-            account = _playtime_account()
-            now = time.time()
-            if running and not was_running:
-                run_start, seen = now, (None, None, 0)
-            if account != "unknown" and (running or was_running) and now - last_detect > 30:
-                last_detect = now
-                pid = _trusted_player_id(account, detect_pg3d_player_id(), running, now - run_start)
-                seen = (account, pid, seen[2] + 1) if pid and seen[:2] == (account, pid) else (account, pid, 1)
-                # Right after a switch PG3D still has the previous account's ID saved
-                # until it signs in, so only trust an ID that stays put.
-                if seen[2] < 2:
-                    pid = None
-                if pid:
-                    remember_pg3d_id(account, pid)
-                acc = wins_data()["accounts"].get(str(account), {})
-                linked = (acc.get("ember") or {}).get("player_id")
-                if pid and pid != linked and not (acc.get("ember_auto_off") and not linked):
-                    try:
-                        link_ember(account, pid, source="detected")
-                    except Exception as e:
-                        log(f"Auto-link of PG3D ID {pid} failed: {e}")
-            if account != "unknown":
-                # force one refresh right after a session ends so the last
-                # match's wins land without waiting for the idle interval
-                ember_stats(account, force=(was_running and not running))
-            was_running = running
-        except Exception as e:
-            log(f"Ember sync error: {e}")
-        time.sleep(10)
 
 
 def tracked_minutes(account):
@@ -8088,19 +7844,8 @@ def rank_payload(account, full=False):
     cfg = data["config"]
     acc = data["accounts"].get(str(account), {})
     auto_w, manual_w = int(acc.get("auto", 0)), int(acc.get("manual", 0))
-    ember = None
-    try:
-        ember = ember_stats(account, fetch=False)
-    except Exception as e:
-        log(f"Ember stats failed: {e}")
-    if ember and ember.get("wins_total") is not None and ember.get("player_id"):
-        # Server-side all-time wins replace log detection (no double counting);
-        # manual +/- still apply as corrections.
-        wins_source = "ember"
-        wins = max(0, int(ember["wins_total"]) + manual_w)
-    else:
-        wins_source = "local"
-        wins = auto_w + manual_w
+    wins_source = "local"
+    wins = auto_w + manual_w
     tracked = tracked_minutes(account)
     steam_min = steam_playtime_minutes(account) if cfg.get("steam_playtime", True) else None
     minutes = max(tracked, float(steam_min or 0))
@@ -8145,7 +7890,6 @@ def rank_payload(account, full=False):
         "wins_auto": auto_w,
         "wins_manual": manual_w,
         "wins_source": wins_source,
-        "ember": ember,
         "minutes": int(minutes),
         "hours": round(minutes / 60.0, 1),
         "tracked_minutes": int(tracked),
@@ -8402,36 +8146,6 @@ class Handler(BaseHTTPRequestHandler):
             if len(parts) != 6 or parts[4] not in SPRITE_ROLES or not re.fullmatch(r"[0-9a-f]{12}\.png", parts[5]):
                 return self.send_error(403)
             return self.send_file(ROLE_DIR / parts[4] / parts[5])
-        if path.startswith("/api/ember-icon/"):
-            parts = unquote(path[len("/api/ember-icon/"):]).split("/")
-            if len(parts) != 2 or not parts[1].endswith(".png"):
-                return self.send_error(404)
-            folder, name = parts[0], parts[1][:-4]
-            cached_icon = ember_icon_cached(folder, name)
-            if cached_icon == "missing":
-                return self.send_error(404)
-            if cached_icon:
-                return self.send_file(cached_icon, cache=True)
-            # Not cached yet: let the browser load it from Ember directly (so slow
-            # first downloads don't tie up connections to this server) and save
-            # a copy in the background for next time.
-            url = ember_icon_url(folder, name)
-            if not url:
-                return self.send_error(404)
-            threading.Thread(target=ember_icon, args=(folder, name), daemon=True).start()
-            self.send_response(302)
-            self.send_header("Location", url)
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("Content-Length", "0")
-            self.end_headers()
-            return
-        if path == "/api/lookup/suggest":
-            return self.send_json(lookup_suggestions())
-        if path.startswith("/api/lookup/"):
-            try:
-                return self.send_json({"ok": True, "player": lookup_player(unquote(path.rsplit("/", 1)[1]))})
-            except Exception as e:
-                return self.send_json({"error": str(e)}, 400)
         if path == "/api/rank":
             return self.send_json(rank_payload(_playtime_account(), full=True))
         if path == "/api/theme":
@@ -8726,15 +8440,6 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/rank/win":
                 delta = 1 if int(data.get("delta", 1)) >= 0 else -1
                 return self.send_json(record_win(_playtime_account(), "manual", None, delta))
-            if path == "/api/rank/ember":
-                return self.send_json(link_ember(_playtime_account(), data.get("player_id", "")))
-            if path == "/api/rank/ember/detect":
-                pid = detect_pg3d_player_id()
-                if not pid:
-                    raise RuntimeError("No PG3D player ID found yet. Start the game once and sign in, then try again.")
-                return self.send_json(link_ember(_playtime_account(), pid, source="detected"))
-            if path == "/api/rank/ember/refresh":
-                return self.send_json({"ok": True, "ember": ember_stats(_playtime_account(), force=True)})
             if path == "/api/rank/seen":
                 return self.send_json(mark_rank_seen(_playtime_account(), data.get("at")))
             if path == "/api/rank/config":
@@ -9040,7 +8745,6 @@ def main():
     threading.Thread(target=health_watchdog, args=(port,), daemon=True).start()
     threading.Thread(target=playtime_watch, daemon=True).start()
 
-    threading.Thread(target=ember_sync_watch, daemon=True).start()
     threading.Thread(target=mods_reapply_watch, daemon=True).start()
     threading.Thread(target=repair_sky_targets, daemon=True).start()
     threading.Thread(target=run_sky_request, daemon=True).start()
